@@ -1,0 +1,170 @@
+<!-- 方案工作台 -->
+<view class="plan-page" wx:if="{{plan}}">
+  <!-- 城市封面 -->
+  <view class="hero">
+    <image class="hero-bg" src="{{plan.cover}}" mode="aspectFill" />
+    <view class="hero-overlay"></view>
+    <view class="hero-info">
+      <text class="hero-city">{{plan.city}}</text>
+      <view class="hero-meta">
+        <text>📍 {{plan.province}}</text>
+        <text>☀️ {{plan.weather.desc}}</text>
+        <text>👥 {{plan.params.people}}人</text>
+        <text>📅 {{plan.params.days}}天</text>
+      </view>
+    </view>
+    <view class="hero-budget">
+      <text>💰 {{plan.cost.withinBudget ? '预算内' : '超预算'}} ¥{{plan.params.budget}}</text>
+    </view>
+  </view>
+
+  <!-- Tab 切换 -->
+  <scroll-view class="tabs-bar" scroll-x>
+    <view class="tab {{activeTab === 'itinerary' ? 'active' : ''}}" bindtap="switchTab" data-tab="itinerary">📅 行程</view>
+    <view class="tab {{activeTab === 'cost' ? 'active' : ''}}" bindtap="switchTab" data-tab="cost">💰 花费</view>
+    <view class="tab {{activeTab === 'food' ? 'active' : ''}}" bindtap="switchTab" data-tab="food">🍜 美食</view>
+    <view class="tab {{activeTab === 'weather' ? 'active' : ''}}" bindtap="switchTab" data-tab="weather">🌤 天气</view>
+    <view class="tab {{activeTab === 'baggage' ? 'active' : ''}}" bindtap="switchTab" data-tab="baggage">🎒 行李</view>
+    <view class="tab {{activeTab === 'tips' ? 'active' : ''}}" bindtap="switchTab" data-tab="tips">⚠️ 避坑</view>
+  </scroll-view>
+
+  <!-- ====== 行程 Tab ====== -->
+  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'itinerary'}}">
+    <view class="card" wx:for="{{plan.itinerary}}" wx:key="day">
+      <view class="card-header">
+        <view class="card-icon icon-itinerary">📅</view>
+        <text class="card-title">Day {{item.day}} · {{item.label}}</text>
+        <text class="card-count">{{item.items.length}}项</text>
+      </view>
+
+      <view class="day-items">
+        <view class="day-item" wx:for="{{item.items}}" wx:key="name" wx:for-item="spot"
+              bindlongpress="onItemLongPress" data-day="{{item.day}}" data-spot="{{spot}}">
+          <view class="spot-type">{{spot.type === '景点' ? '🏛' : spot.type === '街区' ? '🚶' : spot.type === '博物馆' ? '🏛' : spot.type === '公园' ? '🌳' : spot.type === '商圈' ? '🛍' : spot.type === '观景' ? '🔭' : spot.type === '寺庙' ? '🛕' : spot.type === '徒步' ? '🥾' : spot.type === '交通' ? '🚡' : spot.type === '古镇' ? '🏘' : spot.type === '古城' ? '🏰' : spot.type === '户外' ? '🏞' : spot.type === '打卡' ? '📸' : spot.type === '展馆' ? '🎨' : spot.type === '体验' ? '🎭' : spot.type === '餐饮' ? '🍽' : '📍'}}</view>
+          <view class="spot-info">
+            <text class="spot-name">{{spot.name}}</text>
+            <text class="spot-meta">{{spot.duration}}h · ¥{{spot.price || 0}}</text>
+          </view>
+          <view class="spot-delete" bindtap="onDeleteItem" data-day="{{item.day}}" data-spot="{{spot}}">×</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 添加按钮 -->
+    <view class="add-bar" bindtap="onAddItem">
+      <text class="add-icon">＋</text>
+      <text class="add-text">添加打卡点</text>
+    </view>
+
+    <!-- 提示 -->
+    <view class="hint-card">
+      <text class="hint-icon">💡</text>
+      <text class="hint-text">长按卡片可拖拽调整顺序（拖拽功能开发中）</text>
+    </view>
+  </scroll-view>
+
+  <!-- ====== 花费 Tab ====== -->
+  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'cost'}}">
+    <view class="card">
+      <view class="card-header">
+        <view class="card-icon icon-cost">💰</view>
+        <text class="card-title">花费明细（人均）</text>
+      </view>
+      <view class="cost-row"><text class="cost-label">✈️ 往返交通</text><text class="cost-value">¥{{plan.cost.transport}}</text></view>
+      <view class="cost-row"><text class="cost-label">🏨 住宿 {{plan.params.days - 1}}晚</text><text class="cost-value">¥{{plan.cost.hotel}}</text></view>
+      <view class="cost-row"><text class="cost-label">🎫 门票</text><text class="cost-value">¥{{plan.cost.ticket}}</text></view>
+      <view class="cost-row"><text class="cost-label">🍜 餐饮</text><text class="cost-value">¥{{plan.cost.food}}</text></view>
+      <view class="cost-row"><text class="cost-label">🚇 市内交通</text><text class="cost-value">¥{{plan.cost.localTransport}}</text></view>
+      <view class="cost-divider"></view>
+      <view class="cost-row cost-total"><text class="cost-label">合计</text><text class="cost-value total-value">¥{{plan.cost.total}}</text></view>
+      <view class="cost-status {{plan.cost.withinBudget ? 'in-budget' : 'over-budget'}}">
+        {{plan.cost.withinBudget ? '✅ 在预算 ¥' + plan.params.budget + ' 内，还余 ¥' + plan.cost.remaining : '⚠️ 超出预算 ¥' + (plan.cost.total - plan.params.budget)}}
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="card-header">
+        <view class="card-icon icon-cost">🏨</view>
+        <text class="card-title">推荐住宿</text>
+      </view>
+      <text class="hotel-name">{{plan.cost.hotelName}}</text>
+      <text class="hotel-area">{{plan.cost.hotelArea}} · ¥{{plan.cost.hotel * (plan.params.people || 1) / (plan.params.days - 1 || 1)}}/晚</text>
+    </view>
+
+    <view class="action-row">
+      <button class="action-btn" bindtap="onRegenerateCost" data-mode="cheaper">换个更便宜的住宿</button>
+    </view>
+  </scroll-view>
+
+  <!-- ====== 美食 Tab ====== -->
+  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'food'}}">
+    <view class="food-card" wx:for="{{plan.foods}}" wx:key="name">
+      <view class="food-left">
+        <text class="food-name">{{item.name}}</text>
+        <text class="food-area">{{item.area}} · {{item.type}}</text>
+        <text class="food-dish">招牌：{{item.dish}}</text>
+      </view>
+      <view class="food-right">
+        <text class="food-price">¥{{item.price}}</text>
+        <text class="food-label">人均</text>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- ====== 天气 Tab ====== -->
+  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'weather'}}">
+    <view class="card">
+      <view class="card-header">
+        <view class="card-icon icon-weather">🌤</view>
+        <text class="card-title">{{plan.weather.season}} · {{plan.weather.desc}}</text>
+      </view>
+      <view class="weather-grid" style="grid-template-columns: repeat({{plan.params.days}}, 1fr);">
+        <view class="weather-day" wx:for="{{plan.weather.days}}" wx:key="day">
+          <text class="wd-name">Day{{item.day}}</text>
+          <text class="wd-icon">{{item.icon}}</text>
+          <text class="wd-temp">{{item.temp}}°</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- ====== 行李 Tab ====== -->
+  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'baggage'}}">
+    <view class="card">
+      <view class="card-header">
+        <view class="card-icon icon-itinerary">🎒</view>
+        <text class="card-title">建议行李清单</text>
+      </view>
+      <view class="checklist">
+        <view class="check-item" wx:for="{{plan.baggage}}" wx:key="name">
+          <view class="check-box {{item.checked ? 'checked' : ''}}" bindtap="onToggleBaggage" data-idx="{{index}}">
+            <text wx:if="{{item.checked}}">✓</text>
+          </view>
+          <text class="check-text {{item.checked ? 'checked-text' : ''}}">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- ====== 避坑 Tab ====== -->
+  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'tips'}}">
+    <view class="tip-card" wx:for="{{plan.tips}}" wx:key="*this">
+      <text class="tip-icon">⚠️</text>
+      <text class="tip-text">{{item}}</text>
+    </view>
+  </scroll-view>
+
+  <!-- 分享按钮 -->
+  <view class="share-bar safe-bottom">
+    <button class="share-btn" open-type="share">📤 分享给同学</button>
+    <button class="clone-btn" bindtap="onClonePlan">📋 复制方案</button>
+  </view>
+</view>
+
+<!-- 空状态 -->
+<view class="empty-page" wx:if="{{!plan}}">
+  <text class="empty-icon">🗺</text>
+  <text class="empty-title">还没有方案</text>
+  <text class="empty-desc">去「对话」Tab 生成你的毕业旅行方案吧~</text>
+  <button class="btn-primary empty-btn" bindtap="goChat">开始对话</button>
+</view>

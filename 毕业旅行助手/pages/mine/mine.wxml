@@ -1,0 +1,37 @@
+<!-- 我的页面 -->
+<view class="mine-page">
+  <view class="mine-header">
+    <text class="mine-avatar">🎓</text>
+    <text class="mine-title">我的毕业旅行</text>
+    <text class="mine-count">共 {{plans.length}} 个方案</text>
+  </view>
+
+  <!-- 方案列表 -->
+  <scroll-view class="plan-list" scroll-y wx:if="{{plans.length > 0}}">
+    <view class="plan-card" wx:for="{{plans}}" wx:key="id" bindtap="onPlanTap" data-plan="{{item}}">
+      <image class="plan-card-cover" src="{{item.cover}}" mode="aspectFill" />
+      <view class="plan-card-body">
+        <view class="plan-card-top">
+          <text class="plan-card-city">{{item.city}}</text>
+          <text class="plan-card-budget {{item.cost.withinBudget ? 'in' : 'over'}}">¥{{item.cost.total}}</text>
+        </view>
+        <view class="plan-card-meta">
+          <text>📅 {{item.params.days}}天</text>
+          <text>👥 {{item.params.people}}人</text>
+          <text>{{item.createdAt | formatDate}}</text>
+        </view>
+        <view class="plan-card-tags" wx:if="{{item.params.tags.length > 0}}">
+          <text class="ptag" wx:for="{{item.params.tags}}" wx:key="*this">{{item}}</text>
+        </view>
+      </view>
+      <view class="plan-card-delete" catchtap="onDeletePlan" data-id="{{item.id}}">×</view>
+    </view>
+  </scroll-view>
+
+  <!-- 空状态 -->
+  <view class="mine-empty" wx:if="{{plans.length === 0}}">
+    <text class="empty-icon">🗺</text>
+    <text class="empty-text">还没有方案</text>
+    <text class="empty-desc">去「对话」Tab 生成第一个吧~</text>
+  </view>
+</view>

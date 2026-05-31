@@ -1,0 +1,52 @@
+<!-- 分享预览页（只读） -->
+<view class="preview-page" wx:if="{{plan}}">
+  <view class="hero">
+    <image class="hero-bg" src="{{plan.cover}}" mode="aspectFill" />
+    <view class="hero-overlay"></view>
+    <view class="hero-info">
+      <text class="hero-city">{{plan.city}}</text>
+      <view class="hero-meta">
+        <text>📍 {{plan.province}}</text>
+        <text>👥 {{plan.params.people}}人</text>
+        <text>📅 {{plan.params.days}}天</text>
+        <text>💰 人均 ¥{{plan.cost.total}}</text>
+      </view>
+    </view>
+  </view>
+
+  <scroll-view class="preview-body" scroll-y>
+    <!-- 行程概览 -->
+    <view class="card">
+      <view class="card-header">
+        <text class="card-title">📅 行程概览</text>
+      </view>
+      <view wx:for="{{plan.itinerary}}" wx:key="day">
+        <text class="preview-day">Day {{item.day}} · {{item.label}}</text>
+        <view class="preview-spots">
+          <text class="preview-spot" wx:for="{{item.items}}" wx:key="name" wx:for-item="s">{{s.name}}<text wx:if="{{idx < item.items.length - 1}}"> → </text></text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 花费 -->
+    <view class="card">
+      <view class="card-header"><text class="card-title">💰 花费概览</text></view>
+      <view class="cost-row"><text>✈️ 交通</text><text>¥{{plan.cost.transport}}</text></view>
+      <view class="cost-row"><text>🏨 住宿</text><text>¥{{plan.cost.hotel}}</text></view>
+      <view class="cost-row"><text>🎫 门票</text><text>¥{{plan.cost.ticket}}</text></view>
+      <view class="cost-row"><text>🍜 餐饮</text><text>¥{{plan.cost.food}}</text></view>
+      <view class="cost-divider"></view>
+      <view class="cost-row cost-total"><text>合计</text><text>¥{{plan.cost.total}}</text></view>
+    </view>
+  </scroll-view>
+
+  <!-- 操作栏 -->
+  <view class="preview-bar safe-bottom">
+    <button class="clone-btn" bindtap="onClone">📋 复制方案到我的账户</button>
+  </view>
+</view>
+
+<view class="empty-page" wx:if="{{!plan}}">
+  <text class="empty-icon">🔗</text>
+  <text class="empty-title">方案不存在或已删除</text>
+</view>

@@ -1,0 +1,68 @@
+<!-- 对话页 -->
+<view class="chat-page">
+  <!-- 头部 -->
+  <view class="chat-header">
+    <view class="header-avatar">🎓</view>
+    <view class="header-info">
+      <text class="header-title">毕业旅行助手</text>
+      <text class="header-status">AI · 在线</text>
+    </view>
+    <view class="header-reset" bindtap="onReset">重新开始</view>
+  </view>
+
+  <!-- 消息列表 -->
+  <scroll-view class="chat-body" scroll-y scroll-into-view="msg-{{messages.length - 1}}" scroll-with-animation>
+    <view class="msg-wrapper" wx:for="{{messages}}" wx:key="index" id="msg-{{index}}">
+      <!-- AI消息 -->
+      <view class="msg ai-msg" wx:if="{{item.role === 'ai'}}">
+        <view class="bubble-avatar">🎓</view>
+        <view class="bubble ai-bubble">
+          <text wx:for="{{item.parts}}" wx:key="idx" wx:for-item="part">
+            <text wx:if="{{part.type === 'text'}}">{{part.text}}</text>
+            <text class="tag {{part.selected ? 'tag-selected' : 'tag-primary'}}"
+                  wx:if="{{part.type === 'tag'}}"
+                  data-tag="{{part.text}}"
+                  data-tag-index="{{index}}"
+                  data-part-idx="{{idx}}"
+                  bindtap="onTagClick">{{part.text}}</text>
+          </text>
+        </view>
+      </view>
+      <!-- 用户消息 -->
+      <view class="msg user-msg" wx:if="{{item.role === 'user'}}">
+        <view class="bubble user-bubble">{{item.text}}</view>
+      </view>
+    </view>
+
+    <!-- 方案生成中 -->
+    <view class="msg ai-msg" wx:if="{{generating}}">
+      <view class="bubble-avatar">🎓</view>
+      <view class="bubble ai-bubble loading-bubble">
+        <view class="typing-dots">
+          <view class="dot"></view>
+          <view class="dot"></view>
+          <view class="dot"></view>
+        </view>
+      </view>
+    </view>
+  </scroll-view>
+
+  <!-- 快捷城市选择（对话初期显示） -->
+  <view class="quick-cities" wx:if="{{showCities}}">
+    <text class="quick-label">热门城市</text>
+    <scroll-view scroll-x class="city-list">
+      <view class="city-chip" wx:for="{{hotCities}}" wx:key="key"
+            bindtap="onCitySelect" data-key="{{item.key}}">{{item.name}}</view>
+    </scroll-view>
+  </view>
+
+  <!-- 输入区 -->
+  <view class="chat-input-bar safe-bottom">
+    <input class="chat-input" placeholder="输入你想去的城市..."
+           value="{{inputText}}" bindinput="onInput" bindconfirm="onSend"
+           confirm-type="send" focus="{{inputFocus}}" />
+    <button class="send-btn" bindtap="onSend" disabled="{{inputText === '' && !generating}}">
+      <text>↑</text>
+    </button>
+  </view>
+</view>

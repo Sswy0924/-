@@ -1,0 +1,27 @@
+<!-- 启动页 -->
+<view class="page">
+  <view class="bg-grad"></view>
+  <view class="content">
+    <view class="logo-area">
+      <text class="logo-icon">🎓</text>
+      <text class="title">毕业旅行助手</text>
+      <text class="subtitle">说一句想去哪，3秒出方案</text>
+    </view>
+    <view class="features">
+      <view class="feat">
+        <text class="feat-icon">💬</text>
+        <text class="feat-text">对话式交互</text>
+      </view>
+      <view class="feat">
+        <text class="feat-icon">💰</text>
+        <text class="feat-text">预算卡死死</text>
+      </view>
+      <view class="feat">
+        <text class="feat-icon">🗺</text>
+        <text class="feat-text">一键出方案</text>
+      </view>
+    </view>
+    <button class="enter-btn" bindtap="onEnter">开始规划旅行</button>
+    <text class="hint">已有 {{planCount}} 个方案</text>
+  </view>
+</view>

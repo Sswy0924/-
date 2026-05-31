@@ -1,0 +1,130 @@
+.mine-page {
+  min-height: 100vh;
+  background: #f5f5f7;
+  padding-bottom: 40px;
+}
+
+.mine-header {
+  padding: 20px 20px 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.mine-avatar {
+  font-size: 48px;
+  margin-bottom: 8px;
+}
+
+.mine-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.mine-count {
+  font-size: 13px;
+  color: #999;
+  margin-top: 4px;
+}
+
+/* 方案卡片 */
+.plan-list {
+  padding: 8px 16px;
+  overflow-y: auto;
+}
+
+.plan-card {
+  background: #fff;
+  border-radius: 14px;
+  margin-bottom: 12px;
+  overflow: hidden;
+  display: flex;
+  position: relative;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+
+.plan-card-cover {
+  width: 100px;
+  height: 100px;
+  flex-shrink: 0;
+}
+
+.plan-card-body {
+  flex: 1;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.plan-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.plan-card-city {
+  font-size: 16px;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+
+.plan-card-budget {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.plan-card-budget.in { color: #52c41a; }
+.plan-card-budget.over { color: #ff7b54; }
+
+.plan-card-meta {
+  display: flex;
+  gap: 10px;
+  font-size: 11px;
+  color: #999;
+}
+
+.plan-card-tags {
+  display: flex;
+  gap: 4px;
+}
+
+.ptag {
+  font-size: 10px;
+  padding: 2px 8px;
+  background: rgba(255,123,84,0.1);
+  color: #ff7b54;
+  border-radius: 8px;
+}
+
+.plan-card-delete {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(0,0,0,0.3);
+  color: #fff;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.plan-card-delete:active {
+  background: #ff3b30;
+}
+
+/* 空状态 */
+.mine-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 32px;
+}
+
+.empty-icon { font-size: 48px; }
+.empty-text { font-size: 16px; font-weight: 600; color: #333; margin: 12px 0 4px; }
+.empty-desc { font-size: 13px; color: #999; }
