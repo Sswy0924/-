@@ -1,23 +1,42 @@
 const engine = require('../../utils/engine.js');
+const { cities } = require('../../utils/data.js');
 
 Page({
   data: {
     plan: null,
-    activeTab: 'itinerary'
+    activeTab: 'itinerary',
+    dragging: false,
+    dragDay: 0,
+    dragIdx: -1,
+    dragOffset: 0
   },
 
   onShow() {
     const app = getApp();
-    const plan = app.globalData.currentPlan;
+    let plan = app.globalData.currentPlan;
+    if (!plan && app.globalData.userPlans.length > 0) {
+      plan = app.globalData.userPlans[0];
+    }
     if (plan) {
+      // 修复旧缓存中已失效的 Unsplash 封面 URL
+      plan = this.fixCover(plan);
       // 初始化行李勾选状态
       plan.baggage = (plan.baggage || []).map(b => ({ name: b, checked: false }));
       this.setData({ plan });
-    } else if (app.globalData.userPlans.length > 0) {
-      const p = app.globalData.userPlans[0];
-      p.baggage = (p.baggage || []).map(b => ({ name: b, checked: false }));
-      this.setData({ plan: p });
     }
+  },
+
+  fixCover(plan) {
+    // 每次加载都用 data.js 中的权威封面覆盖，防止旧缓存 URL 已失效
+    if (plan.city) {
+      const cityData = Object.values(cities).find(c => c.name === plan.city);
+      if (cityData && plan.cover !== cityData.cover) {
+        plan.cover = cityData.cover;
+        const app = getApp();
+        app.savePlan(plan);
+      }
+    }
+    return plan;
   },
 
   /* ========== Tab 切换 ========== */
@@ -39,11 +58,101 @@ Page({
     this.savePlan();
   },
 
-  /* ========== 行程拖拽（预留） ========== */
+  /* ========== 行程拖拽 ========== */
 
   onItemLongPress(e) {
+    const { day, spotIdx } = e.currentTarget.dataset;
+    const plan = this.data.plan;
+    const dayData = plan.itinerary.find(d => d.day === day);
+    if (!dayData || dayData.items.length <= 1) return;
+
     wx.vibrateShort({ type: 'medium' });
-    wx.showToast({ title: '拖拽功能开发中', icon: 'none' });
+
+    // 查询同 Day 下所有打卡点的位置
+    const query = wx.createSelectorQuery().in(this);
+    query.selectAll('.day-item').boundingClientRect(rects => {
+      if (!rects || rects.length === 0) return;
+
+      // 筛选出当前 Day 的打卡点
+      const totalBefore = dayData.items.length;
+      let offset = 0;
+      for (const d of plan.itinerary) {
+        if (d.day === day) break;
+        offset += d.items.length;
+      }
+      const dayRects = rects.slice(offset, offset + totalBefore);
+      if (dayRects.length <= 1) return;
+
+      const itemRects = dayRects.map(r => ({
+        top: r.top,
+        bottom: r.bottom,
+        height: r.height,
+        center: r.top + r.height / 2
+      }));
+
+      this._dragState = {
+        day,
+        dragIdx: spotIdx,
+        itemRects,
+        dragStartY: e.touches[0].clientY
+      };
+
+      this.setData({
+        dragging: true,
+        dragDay: day,
+        dragIdx: spotIdx,
+        dragOffset: 0
+      });
+    }).exec();
+  },
+
+  onDragMove(e) {
+    const state = this._dragState;
+    if (!state) return;
+
+    const fingerY = e.touches[0].clientY;
+    let dragOffset = fingerY - state.dragStartY;
+    const itemCenter = state.itemRects[state.dragIdx].center + dragOffset;
+
+    // 检测是否越过相邻项
+    const { itemRects, dragIdx } = state;
+
+    if (dragOffset > 0 && dragIdx < itemRects.length - 1) {
+      // 向下拖：检查是否越过下一项的中点
+      if (itemCenter > itemRects[dragIdx + 1].center) {
+        this._swapItems(state.day, dragIdx, dragIdx + 1);
+        state.dragStartY += itemRects[dragIdx + 1].top - itemRects[dragIdx].top;
+        state.dragIdx = dragIdx + 1;
+        dragOffset = fingerY - state.dragStartY;
+      }
+    } else if (dragOffset < 0 && dragIdx > 0) {
+      // 向上拖
+      if (itemCenter < itemRects[dragIdx - 1].center) {
+        this._swapItems(state.day, dragIdx, dragIdx - 1);
+        state.dragStartY -= itemRects[dragIdx].top - itemRects[dragIdx - 1].top;
+        state.dragIdx = dragIdx - 1;
+        dragOffset = fingerY - state.dragStartY;
+      }
+    }
+
+    this.setData({ dragOffset, dragIdx: state.dragIdx });
+  },
+
+  onDragEnd() {
+    if (!this._dragState) return;
+    this._dragState = null;
+    this.setData({ dragging: false, dragOffset: 0, dragDay: 0, dragIdx: -1 });
+    this.savePlan();
+  },
+
+  _swapItems(day, idxA, idxB) {
+    const plan = this.data.plan;
+    const dayData = plan.itinerary.find(d => d.day === day);
+    if (!dayData) return;
+    const tmp = dayData.items[idxA];
+    dayData.items[idxA] = dayData.items[idxB];
+    dayData.items[idxB] = tmp;
+    this.setData({ plan });
   },
 
   /* ========== 添加打卡点 ========== */

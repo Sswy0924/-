@@ -1,5 +1,11 @@
 <!-- 方案工作台 -->
 <view class="plan-page" wx:if="{{plan}}">
+  <!-- 拖拽覆盖层：进入拖拽态后显示，拦截所有触摸事件 -->
+  <view class="drag-overlay" wx:if="{{dragging}}"
+    catchtouchmove="onDragMove"
+    catchtouchend="onDragEnd"
+    catchtouchcancel="onDragEnd">
+  </view>
   <!-- 城市封面 -->
   <view class="hero">
     <image class="hero-bg" src="{{plan.cover}}" mode="aspectFill" />
@@ -19,7 +25,7 @@
   </view>
 
   <!-- Tab 切换 -->
-  <scroll-view class="tabs-bar" scroll-x>
+  <scroll-view class="tabs-bar" scroll-x enable-flex>
     <view class="tab {{activeTab === 'itinerary' ? 'active' : ''}}" bindtap="switchTab" data-tab="itinerary">📅 行程</view>
     <view class="tab {{activeTab === 'cost' ? 'active' : ''}}" bindtap="switchTab" data-tab="cost">💰 花费</view>
     <view class="tab {{activeTab === 'food' ? 'active' : ''}}" bindtap="switchTab" data-tab="food">🍜 美食</view>
@@ -29,7 +35,7 @@
   </scroll-view>
 
   <!-- ====== 行程 Tab ====== -->
-  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'itinerary'}}">
+  <scroll-view class="plan-body" scroll-y enable-flex wx:if="{{activeTab === 'itinerary'}}">
     <view class="card" wx:for="{{plan.itinerary}}" wx:key="day">
       <view class="card-header">
         <view class="card-icon icon-itinerary">📅</view>
@@ -38,8 +44,10 @@
       </view>
 
       <view class="day-items">
-        <view class="day-item" wx:for="{{item.items}}" wx:key="name" wx:for-item="spot"
-              bindlongpress="onItemLongPress" data-day="{{item.day}}" data-spot="{{spot}}">
+        <view class="day-item {{dragging && dragDay === item.day && dragIdx === index ? 'dragging' : ''}}"
+              wx:for="{{item.items}}" wx:key="name" wx:for-item="spot"
+              style="{{dragging && dragDay === item.day && dragIdx === index ? 'transform: translateY(' + dragOffset + 'px);' : ''}}"
+              bindlongpress="onItemLongPress" data-day="{{item.day}}" data-spot="{{spot}}" data-spot-idx="{{index}}">
           <view class="spot-type">{{spot.type === '景点' ? '🏛' : spot.type === '街区' ? '🚶' : spot.type === '博物馆' ? '🏛' : spot.type === '公园' ? '🌳' : spot.type === '商圈' ? '🛍' : spot.type === '观景' ? '🔭' : spot.type === '寺庙' ? '🛕' : spot.type === '徒步' ? '🥾' : spot.type === '交通' ? '🚡' : spot.type === '古镇' ? '🏘' : spot.type === '古城' ? '🏰' : spot.type === '户外' ? '🏞' : spot.type === '打卡' ? '📸' : spot.type === '展馆' ? '🎨' : spot.type === '体验' ? '🎭' : spot.type === '餐饮' ? '🍽' : '📍'}}</view>
           <view class="spot-info">
             <text class="spot-name">{{spot.name}}</text>
@@ -59,12 +67,12 @@
     <!-- 提示 -->
     <view class="hint-card">
       <text class="hint-icon">💡</text>
-      <text class="hint-text">长按卡片可拖拽调整顺序（拖拽功能开发中）</text>
+      <text class="hint-text">长按打卡点可拖拽调整顺序</text>
     </view>
   </scroll-view>
 
   <!-- ====== 花费 Tab ====== -->
-  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'cost'}}">
+  <scroll-view class="plan-body" scroll-y enable-flex wx:if="{{activeTab === 'cost'}}">
     <view class="card">
       <view class="card-header">
         <view class="card-icon icon-cost">💰</view>
@@ -97,7 +105,7 @@
   </scroll-view>
 
   <!-- ====== 美食 Tab ====== -->
-  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'food'}}">
+  <scroll-view class="plan-body" scroll-y enable-flex wx:if="{{activeTab === 'food'}}">
     <view class="food-card" wx:for="{{plan.foods}}" wx:key="name">
       <view class="food-left">
         <text class="food-name">{{item.name}}</text>
@@ -112,7 +120,7 @@
   </scroll-view>
 
   <!-- ====== 天气 Tab ====== -->
-  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'weather'}}">
+  <scroll-view class="plan-body" scroll-y enable-flex wx:if="{{activeTab === 'weather'}}">
     <view class="card">
       <view class="card-header">
         <view class="card-icon icon-weather">🌤</view>
@@ -129,7 +137,7 @@
   </scroll-view>
 
   <!-- ====== 行李 Tab ====== -->
-  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'baggage'}}">
+  <scroll-view class="plan-body" scroll-y enable-flex wx:if="{{activeTab === 'baggage'}}">
     <view class="card">
       <view class="card-header">
         <view class="card-icon icon-itinerary">🎒</view>
@@ -147,7 +155,7 @@
   </scroll-view>
 
   <!-- ====== 避坑 Tab ====== -->
-  <scroll-view class="plan-body" scroll-y wx:if="{{activeTab === 'tips'}}">
+  <scroll-view class="plan-body" scroll-y enable-flex wx:if="{{activeTab === 'tips'}}">
     <view class="tip-card" wx:for="{{plan.tips}}" wx:key="*this">
       <text class="tip-icon">⚠️</text>
       <text class="tip-text">{{item}}</text>

@@ -60,9 +60,9 @@
 .tabs-bar {
   display: flex;
   background: #fff;
-  padding: 6px 16px;
+  padding: 12px 0;
   white-space: nowrap;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid #000000;
 }
 
 .tab {
@@ -83,12 +83,8 @@
 
 /* ====== 内容区 ====== */
 .plan-body {
+  overflow:auto;
   flex: 1;
-  padding: 16px;
-  overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
 }
 
 .cost-divider { display: none; }
@@ -179,6 +175,26 @@
 
 .spot-delete:active { background: #ff3b30; color: #fff; }
 
+/* ====== 拖拽 ====== */
+.drag-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: transparent;
+}
+
+.day-item.dragging {
+  z-index: 1000;
+  position: relative;
+  opacity: 0.92;
+  background: #fff;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.18), 0 2px 8px rgba(0,0,0,0.08);
+  border-radius: 12px;
+  transition: box-shadow 0.15s;
+}
+
+.day-item.dragging .spot-delete { display: none; }
+
 /* ====== 添加栏 ====== */
 .add-bar {
   display: flex;
@@ -206,7 +222,7 @@
 }
 
 .cost-row:last-child { border-bottom: none; }
-.cost-label {}
+
 .cost-value { font-weight: 600; color: #ff7b54; }
 
 .cost-total {

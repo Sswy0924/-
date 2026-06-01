@@ -7,8 +7,9 @@
       <text class="header-title">毕业旅行助手</text>
       <text class="header-status">AI · 在线</text>
     </view>
-    <view class="header-reset" bindtap="onReset">重新开始</view>
   </view>
+
+  <view class="float-reset" bindtap="onReset">重新开始</view>
 
   <!-- 消息列表 -->
   <scroll-view class="chat-body" scroll-y scroll-into-view="msg-{{messages.length - 1}}" scroll-with-animation>
@@ -19,12 +20,7 @@
         <view class="bubble ai-bubble">
           <text wx:for="{{item.parts}}" wx:key="idx" wx:for-item="part">
             <text wx:if="{{part.type === 'text'}}">{{part.text}}</text>
-            <text class="tag {{part.selected ? 'tag-selected' : 'tag-primary'}}"
-                  wx:if="{{part.type === 'tag'}}"
-                  data-tag="{{part.text}}"
-                  data-tag-index="{{index}}"
-                  data-part-idx="{{idx}}"
-                  bindtap="onTagClick">{{part.text}}</text>
+            <text class="tag {{part.selected ? 'tag-selected' : 'tag-primary'}}" wx:if="{{part.type === 'tag'}}" data-tag="{{part.text}}" data-tag-index="{{index}}" data-part-idx="{{idx}}" bindtap="onTagClick">{{part.text}}</text>
           </text>
         </view>
       </view>
@@ -51,18 +47,15 @@
   <view class="quick-cities" wx:if="{{showCities}}">
     <text class="quick-label">热门城市</text>
     <scroll-view scroll-x class="city-list">
-      <view class="city-chip" wx:for="{{hotCities}}" wx:key="key"
-            bindtap="onCitySelect" data-key="{{item.key}}">{{item.name}}</view>
+      <view class="city-chip" wx:for="{{hotCities}}" wx:key="key" bindtap="onCitySelect" data-key="{{item.key}}">{{item.name}}</view>
     </scroll-view>
   </view>
 
   <!-- 输入区 -->
   <view class="chat-input-bar safe-bottom">
-    <input class="chat-input" placeholder="输入你想去的城市..."
-           value="{{inputText}}" bindinput="onInput" bindconfirm="onSend"
-           confirm-type="send" focus="{{inputFocus}}" />
-    <button class="send-btn" bindtap="onSend" disabled="{{inputText === '' && !generating}}">
+    <input class="chat-input" placeholder="输入你想去的城市..." value="{{inputText}}" bindinput="onInput" bindconfirm="onSend" confirm-type="send" focus="{{inputFocus}}" />
+    <view class="send-btn {{inputText === '' && !generating ? 'send-disabled' : ''}}" bindtap="onSend">
       <text>↑</text>
-    </button>
+    </view>
   </view>
 </view>

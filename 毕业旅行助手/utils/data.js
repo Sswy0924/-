@@ -6,7 +6,7 @@ const cities = {
   chengdu: {
     name: '成都',
     province: '四川',
-    cover: 'https://images.unsplash.com/photo-1590736969955-71cc94901144?w=800',
+    cover: 'https://images.unsplash.com/photo-1575386867460-c9f9ce28faf0?w=800',
     climate: { spring: '15~25°C 温暖湿润', summer: '22~31°C 较热多雨', autumn: '14~24°C 凉爽宜人', winter: '3~10°C 湿冷少雪' },
     bestSeason: '3-6月、9-11月',
     transport: { 经济型: 150, 舒适型: 400, 高铁: 300 },
@@ -58,7 +58,7 @@ const cities = {
   chongqing: {
     name: '重庆',
     province: '重庆',
-    cover: 'https://images.unsplash.com/photo-1559668847-8f34e7b7a80b?w=800',
+    cover: 'https://images.unsplash.com/photo-1627727240288-71c6b9ae5ee6?w=800',
     climate: { spring: '16~26°C 温暖', summer: '26~38°C 酷热', autumn: '15~25°C 凉爽', winter: '5~12°C 阴冷' },
     bestSeason: '3-5月、10-11月',
     transport: { 经济型: 180, 舒适型: 420, 高铁: 250 },
